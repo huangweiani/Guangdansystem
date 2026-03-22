@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Database
+guandan.db
+*.db
+
+# Environment
+.env
+
+# Logs
+*.log
+
+# Build
+dist/
+build/
+*.egg-info/
