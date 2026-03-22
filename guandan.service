@@ -1,0 +1,33 @@
+# Systemd 服务配置 - 用于 Linux 服务器开机自启
+# 将此文件复制到 /etc/systemd/system/guandan.service
+# 然后执行：
+# sudo systemctl daemon-reload
+# sudo systemctl start guandan
+# sudo systemctl enable guandan
+
+[Unit]
+Description=Guandan Game System
+Documentation=https://github.com/yourusername/guandan_game_system
+After=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/root/guandan_game_system
+Environment="PATH=/root/guandan_game_system/venv/bin"
+ExecStart=/root/guandan_game_system/venv/bin/python app.py
+Restart=always
+RestartSec=10
+
+# 安全增强（可选）
+# NoNewPrivileges=true
+# PrivateTmp=true
+
+# 日志
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=guandan
+
+[Install]
+WantedBy=multi-user.target

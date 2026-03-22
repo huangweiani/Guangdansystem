@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>掼蛋游戏系统 - 比赛管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            color: #333 !important;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+            padding: 8px 16px !important;
+            border-radius: 8px;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white !important;
+            transform: translateY(-2px);
+        }
+        
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+        }
+        
+        .section-title {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: white;
+            margin-bottom: 25px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-title i {
+            font-size: 2rem;
+        }
+        
+        .player-checkbox {
+            display: none;
+        }
+        
+        .player-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .player-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .player-checkbox:checked + .player-card {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .player-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+        
+        .btn-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+            color: white;
+        }
+        
+        .alert {
+            border: none;
+            border-radius: 15px;
+            padding: 15px 20px;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 比赛记录卡片样式 */
+        .match-history-section {
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 3px dashed rgba(255,255,255,0.3);
+        }
+        
+        .match-record-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        
+        .match-record-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .match-record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .match-datetime {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.05rem;
+            line-height: 1.4;
+        }
+        
+        .match-winner-badge {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 3px 10px rgba(255, 215, 0, 0.4);
+        }
+        
+        .match-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-action {
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-terminate {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-delete {
+            background: linear-gradient(135deg, #eb4d4b 0%, #ff7979 100%);
+            color: white;
+        }
+        
+        .btn-view {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-view:hover, .btn-terminate:hover, .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .section-title {
+                font-size: 1.4rem;
+            }
+            
+            .player-card {
+                padding: 15px;
+            }
+            
+            .match-record-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-poker-chip"></i> 掼蛋游戏系统
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link active" href="/"><i class="bi bi-house-door"></i> 首页</a>
+                <a class="nav-link" href="/players"><i class="bi bi-people"></i> 玩家管理</a>
+                <a class="nav-link" href="/stats"><i class="bi bi-bar-chart"></i> 数据统计</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- 提示信息 -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show mb-4" role="alert">
+                        <i class="bi bi-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category == 'danger' else 'info-circle' }}"></i> {{ msg }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- 进行中的比赛 -->
+        {% if ongoing_matches and ongoing_matches|length > 0 %}
+            <h4 class="section-title">
+                <i class="bi bi-controller"></i>
+                正在进行中的比赛
+                <span class="badge bg-light text-dark" style="font-size: 1rem;">
+                    <i class="bi bi-collection"></i> 共 {{ ongoing_matches|length }} 场
+                </span>
+            </h4>
+            
+            {% for match in ongoing_matches %}
+                <div class="card p-5 mb-4" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; cursor: pointer;">
+                    <div class="row align-items-center">
+                        <div class="col-md-8" onclick="window.location.href='/match/{{ match.id }}'" style="cursor: pointer;">
+                            <h3 class="fw-bold mb-3" style="font-size: 2rem;">
+                                <i class="bi bi-trophy"></i> 比赛 #{{ match.id }}
+                            </h3>
+                            <p class="mb-3" style="margin-bottom: 10px !important; font-size: 1.2rem;">
+                                <i class="bi bi-layers"></i> 第 {{ match.total_rounds }} 小局 &nbsp;&nbsp;
+                                <i class="bi bi-chat-quote"></i> {{ match.note or '无备注' }}
+                            </p>
+                            
+                            <!-- 显示队伍信息 -->
+                            <div class="mt-3" style="display: flex; gap: 25px; flex-wrap: nowrap;">
+                                <div style="white-space: nowrap;">
+                                    <strong style="font-size: 1.2rem;"><i class="bi bi-emoji-smile"></i> A 队:</strong>
+                                    {% set team_a = match.team_a_players.split(',') | map('int') %}
+                                    {% for pid in team_a %}
+                                        {% set player = players | selectattr('id', 'equalto', pid) | first %}
+                                        <span class="badge bg-light text-dark ms-2" style="font-size: 1.15rem; padding: 8px 16px;">{{ player.name }}</span>
+                                    {% endfor %}
+                                </div>
+                                <div style="white-space: nowrap;">
+                                    <strong style="font-size: 1.2rem;"><i class="bi bi-emoji-sunglasses"></i> B 队:</strong>
+                                    {% set team_b = match.team_b_players.split(',') | map('int') %}
+                                    {% for pid in team_b %}
+                                        {% set player = players | selectattr('id', 'equalto', pid) | first %}
+                                        <span class="badge bg-light text-dark ms-2" style="font-size: 1.15rem; padding: 8px 16px;">{{ player.name }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <form method="POST" action="/terminate_match/{{ match.id }}" style="display: inline !important;">
+                                <button type="submit" class="btn btn-light" onclick="event.stopPropagation(); return confirm('确定要终止这场比赛吗？不会结算积分。')" style="min-width: 120px; display: inline-block !important; visibility: visible !important; font-size: 1.1rem; padding: 10px 20px;">
+                                    <i class="bi bi-stop-circle"></i> 终止比赛
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- 新创建的比赛 - 显示队伍信息 -->
+        {% if team_a_ids is defined and team_a_ids %}
+            <div class="card p-3 mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h3 class="fw-bold mb-3">
+                    <i class="bi bi-trophy"></i> 新比赛已创建！
+                </h3>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <div class="text-center p-2" style="background: rgba(255,255,255,0.1); border-radius: 12px;">
+                            <h5 class="mb-2"><i class="bi bi-emoji-smile"></i> A 队</h5>
+                            <div class="mb-1">
+                                {% for pid in team_a_ids %}
+                                    {% set player = players | selectattr('id', 'equalto', pid) | first %}
+                                    <span class="badge bg-light text-dark me-2" style="font-size: 1rem;">{{ player.name }}</span>
+                                {% endfor %}
+                            </div>
+                            <p class="mb-0"><strong>起始等级：</strong><span class="badge bg-warning text-dark" style="font-size: 0.9rem;">2 级</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-2">
+                        <div class="text-center p-2" style="background: rgba(255,255,255,0.1); border-radius: 12px;">
+                            <h5 class="mb-2"><i class="bi bi-emoji-sunglasses"></i> B 队</h5>
+                            <div class="mb-1">
+                                {% for pid in team_b_ids %}
+                                    {% set player = players | selectattr('id', 'equalto', pid) | first %}
+                                    <span class="badge bg-light text-dark me-2" style="font-size: 1rem;">{{ player.name }}</span>
+                                {% endfor %}
+                            </div>
+                            <p class="mb-0"><strong>起始等级：</strong><span class="badge bg-warning text-dark" style="font-size: 0.9rem;">2 级</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-2">
+                    <a href="/match/{{ new_match_id }}" class="btn btn-light">
+                        <i class="bi bi-play-circle"></i> 开始记录小局
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- 创建比赛按钮 -->
+        <h4 class="section-title">
+            <i class="bi bi-plus-circle"></i>
+            新建比赛
+        </h4>
+        
+        <!-- 第一步：创建比赛按钮 -->
+        <div class="card p-4 mb-4 text-center">
+                <div class="mb-3">
+                    <i class="bi bi-controller" style="font-size: 4rem; color: #667eea;"></i>
+                </div>
+                <h3 class="fw-bold mb-2" style="color: #667eea;">准备好开始新比赛了吗？</h3>
+                <p class="lead mb-3 text-muted">点击按钮开始创建比赛，选择 4 名玩家后进行随机匹配</p>
+                <button type="button" class="btn btn-custom" data-bs-toggle="modal" data-bs-target="#createMatchModal">
+                    <i class="bi bi-plus-circle"></i> 创建比赛
+                </button>
+            </div>
+            
+            <!-- 创建比赛的模态框 -->
+            <div class="modal fade" id="createMatchModal" tabindex="-1" aria-labelledby="createMatchModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                            <h5 class="modal-title" id="createMatchModalLabel">
+                                <i class="bi bi-person-badge"></i> 选择 4 名玩家创建比赛
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <form method="POST" action="/create_match" id="createMatchForm">
+                            <div class="modal-body p-4">
+                                <div class="alert alert-info mb-3">
+                                    <i class="bi bi-info-circle"></i> 请选择恰好 4 名玩家，然后选择随机匹配或自由组队
+                                </div>
+                                
+                                <!-- 玩家选择区域 -->
+                                <div class="mb-4">
+                                    <h6 class="fw-bold mb-3">
+                                        <i class="bi bi-people-fill"></i> 第一步：选择玩家
+                                    </h6>
+                                    <div class="row g-3">
+                                        {% for player in players %}
+                                            {% if player.id not in busy_player_ids %}
+                                                <div class="col-6 col-md-3">
+                                                    <label>
+                                                        <input type="checkbox" class="player-checkbox" name="player_ids" value="{{ player.id }}">
+                                                        <div class="player-card">
+                                                            <i class="bi bi-person-circle" style="font-size: 2rem;"></i>
+                                                            <div class="player-name">{{ player.name }}</div>
+                                                        </div>
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+                                        {% else %}
+                                            <div class="col-12">
+                                                <div class="alert alert-warning">
+                                                    <i class="bi bi-exclamation-triangle"></i> 暂无玩家数据，请先前往 <a href="/players" style="color: #667eea;">玩家管理</a> 添加玩家
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                        
+                                        <!-- 显示被隐藏的玩家提示 -->
+                                        {% for player in players %}
+                                            {% if player.id in busy_player_ids %}
+                                                <div class="col-6 col-md-3" style="opacity: 0.5; pointer-events: none;">
+                                                    <div class="player-card" style="background: #f0f0f0; cursor: not-allowed;">
+                                                        <i class="bi bi-person-circle" style="font-size: 2rem; color: #ccc;"></i>
+                                                        <div class="player-name" style="color: #999;">{{ player.name }}</div>
+                                                        <small style="color: #ff6b6b; font-size: 0.8rem;"><i class="bi bi-lock"></i> 比赛中</small>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                
+                                <!-- 队伍分配区域（选择 4 名玩家后显示） -->
+                                <div id="teamAssignmentSection" class="mb-3" style="display: none;">
+                                    <h6 class="fw-bold mb-3">
+                                        <i class="bi bi-shuffle"></i> 第二步：分配队伍
+                                    </h6>
+                                    
+                                    <!-- 模式切换按钮 -->
+                                    <div class="btn-group w-100 mb-3" role="group">
+                                        <input type="radio" class="btn-check" name="teamMode" id="teamModeRandom" value="random" autocomplete="off" checked>
+                                        <label class="btn btn-outline-primary" for="teamModeRandom">
+                                            <i class="bi bi-shuffle"></i> 随机匹配
+                                        </label>
+                                        
+                                        <input type="radio" class="btn-check" name="teamMode" id="teamModeCustom" value="custom" autocomplete="off">
+                                        <label class="btn btn-outline-primary" for="teamModeCustom">
+                                            <i class="bi bi-hand-index-thumb"></i> 自由组队
+                                        </label>
+                                    </div>
+                                    
+                                    <!-- 随机匹配提示信息 -->
+                                    <div id="randomModeInfo" class="alert alert-success">
+                                        <i class="bi bi-dice-5"></i> 系统将自动随机分配 4 名玩家为 2V2 队伍
+                                    </div>
+                                    
+                                    <!-- 自由组队界面 -->
+                                    <div id="customModeUI" style="display: none;">
+                                        <div class="alert alert-warning">
+                                            <i class="bi bi-lightbulb"></i> 点击左侧 A 队区域的玩家，可以将其移动到 B 队；反之亦然
+                                        </div>
+                                        
+                                        <!-- 待分配玩家池 -->
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="bi bi-box"></i> 待分配玩家
+                                            </label>
+                                            <div id="unassignedPool" class="d-flex flex-wrap gap-2 p-3" style="background: #f8f9fa; border-radius: 10px; min-height: 60px;">
+                                                <span class="text-muted">请先选择 4 名玩家</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- 队伍分配展示 -->
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="team-zone p-3" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); border-radius: 15px; min-height: 120px; border: 2px dashed #667eea;">
+                                                    <h6 class="fw-bold text-center mb-2" style="color: #667eea;">
+                                                        <i class="bi bi-emoji-smile"></i> A 队
+                                                    </h6>
+                                                    <div id="teamAZone" class="d-flex flex-wrap gap-2 justify-content-center">
+                                                        <span class="text-muted">点击玩家添加到 A 队</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="team-zone p-3" style="background: linear-gradient(135deg, rgba(245, 87, 108, 0.1) 0%, rgba(240, 147, 251, 0.1) 100%); border-radius: 15px; min-height: 120px; border: 2px dashed #f5576c;">
+                                                    <h6 class="fw-bold text-center mb-2" style="color: #f5576c;">
+                                                        <i class="bi bi-emoji-sunglasses"></i> B 队
+                                                    </h6>
+                                                    <div id="teamBZone" class="d-flex flex-wrap gap-2 justify-content-center">
+                                                        <span class="text-muted">点击玩家添加到 B 队</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- 隐藏字段存储自定义队伍分配 -->
+                                        <input type="hidden" name="team_a_custom" id="teamACustom">
+                                        <input type="hidden" name="team_b_custom" id="teamBCustom">
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="bi bi-chat-quote"></i> 比赛备注（可选）
+                                    </label>
+                                    <input type="text" class="form-control" name="match_note" placeholder="例如：冠军争夺赛">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="bi bi-calendar-week"></i> 批次标签（可选）
+                                    </label>
+                                    <input type="text" class="form-control" name="batch_tag" placeholder="例如：2026-03-06 或 下午场，默认使用当前日期">
+                                    <small class="form-text text-muted">同一批次的比赛将一起统计积分</small>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="bi bi-x-circle"></i> 取消
+                                </button>
+                                <button type="submit" class="btn btn-custom" id="submitMatchBtn" disabled>
+                                    <i class="bi bi-plus-circle"></i> 请先选择 4 名玩家
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        <!-- 历史比赛记录 -->
+        <div class="match-history-section">
+            <h4 class="section-title">
+                <i class="bi bi-clock-history"></i>
+                比赛记录
+                {% if total_matches > 0 %}
+                    <span class="badge bg-light text-dark" style="font-size: 1rem; margin-left: 10px;">
+                        <i class="bi bi-collection"></i> 共 {{ total_matches }} 场
+                    </span>
+                {% else %}
+                    <span class="badge bg-secondary" style="font-size: 1rem; margin-left: 10px;">
+                        暂无记录
+                    </span>
+                {% endif %}
+            </h4>
+            
+            <!-- 比赛记录列表容器 -->
+            <div id="match-records-container">
+            {% if recent_matches and recent_matches|length > 0 %}
+                {% for match in recent_matches %}
+                    <div class="match-record-card">
+                        <div class="match-record-header">
+                            <div>
+                                <div class="match-datetime">
+                                    <i class="bi bi-calendar-event"></i> 
+                                    {{ match.start_time }} - {{ match.end_time }}
+                                </div>
+                                {% if match.note %}
+                                    <div class="text-muted mt-1">
+                                        <i class="bi bi-chat-quote"></i> {{ match.note }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <span class="match-winner-badge">
+                                    <i class="bi bi-trophy-fill"></i> {{ match.winner_team }}队 获胜
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3" style="margin-bottom: 1.2rem !important;">
+                            <div class="col-md-6">
+                                <strong style="font-size: 1.15rem; font-weight: 700;"><i class="bi bi-emoji-smile" style="color: #667eea; font-size: 1.3rem;"></i> A 队:</strong>
+                                {% set team_a = match.team_a_players.split(',') | map('int') %}
+                                {% for pid in team_a %}
+                                    {% set player = players | selectattr('id', 'equalto', pid) | first %}
+                                    <span class="badge bg-primary me-2" style="font-size: 1.1rem; padding: 9px 16px; font-weight: 600;">{{ player.name }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                <strong style="font-size: 1.15rem; font-weight: 700;"><i class="bi bi-emoji-sunglasses" style="color: #f5576c; font-size: 1.3rem;"></i> B 队:</strong>
+                                {% set team_b = match.team_b_players.split(',') | map('int') %}
+                                {% for pid in team_b %}
+                                    {% set player = players | selectattr('id', 'equalto', pid) | first %}
+                                    <span class="badge bg-danger me-2" style="font-size: 1.1rem; padding: 9px 16px; font-weight: 600;">{{ player.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-info text-dark" style="font-size: 1rem; padding: 9px 16px; font-weight: 600;">
+                                    <i class="bi bi-layers"></i> 局数：{{ match.total_rounds }}
+                                </span>
+                                <span class="badge bg-success" style="font-size: 1rem; padding: 9px 16px; font-weight: 600;">
+                                    <i class="bi bi-graph-up-arrow"></i> 胜利等级：{{ match.winner_level }}级
+                                </span>
+                                <span class="badge bg-warning text-dark" style="font-size: 1rem; padding: 9px 16px; font-weight: 600;">
+                                    <i class="bi bi-cash-coin"></i> 积分：+{{ match.score_change }} / -{{ match.score_change }}
+                                </span>
+                            </div>
+                            <div class="match-actions">
+                                <a href="/match/{{ match.id }}" class="btn btn-action btn-view me-2">
+                                    <i class="bi bi-eye"></i> 查看小局
+                                </a>
+                                <form method="POST" action="/delete_match/{{ match.id }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-action btn-delete" onclick="return confirm('确定要删除这场比赛的记录吗？此操作不可恢复！')">
+                                        <i class="bi bi-trash"></i> 删除
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="card p-5 text-center" style="background: rgba(255,255,255,0.9);">
+                    <i class="bi bi-inbox" style="font-size: 4rem; color: rgba(102, 126, 234, 0.5); margin-bottom: 20px;"></i>
+                    <h5 style="color: #667eea; font-weight: 600;">暂无比赛记录</h5>
+                    <p style="color: #666;">完成第一场比赛后，历史记录将显示在这里</p>
+                </div>
+            {% endif %}
+            </div>
+            
+            <!-- 分页组件 -->
+            {% if total_pages > 1 %}
+                <nav aria-label="比赛记录分页" class="mt-4">
+                    <ul class="pagination justify-content-center" id="pagination-container">
+                        <!-- 上一页 -->
+                        {% if page > 1 %}
+                            <li class="page-item">
+                                <a class="page-link" href="javascript:void(0)" data-page="{{ page - 1 }}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span> 上一页
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">上一页</span>
+                            </li>
+                        {% endif %}
+                        
+                        <!-- 页码 -->
+                        {% for p in range(1, total_pages + 1) %}
+                            {% if p == page %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ p }}</span>
+                                </li>
+                            {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+                                <li class="page-item">
+                                    <a class="page-link" href="javascript:void(0)" data-page="{{ p }}">{{ p }}</a>
+                                </li>
+                            {% elif p == page - 3 or p == page + 3 %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        <!-- 下一页 -->
+                        {% if page < total_pages %}
+                            <li class="page-item">
+                                <a class="page-link" href="javascript:void(0)" data-page="{{ page + 1 }}" aria-label="Next">
+                                    下一页 <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">下一页</span>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                
+                <!-- 分页信息 -->
+                <div class="text-center mt-3" id="pagination-info">
+                    <small class="text-muted">
+                        共 {{ total_matches }} 场比赛，第 {{ page }}/{{ total_pages }} 页
+                    </small>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 自定义脚本确保模态框正常工作 -->
+    <script>
+        // 全局变量存储已选择的玩家
+        let selectedPlayers = [];
+        let teamA = [];
+        let teamB = [];
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('页面加载完成');
+            
+            // 检查 Bootstrap Modal 是否可用
+            if (typeof bootstrap !== 'undefined') {
+                console.log('Bootstrap 已加载');
+                
+                // 为创建比赛按钮添加点击事件监听
+                const createBtn = document.querySelector('[data-bs-target="#createMatchModal"]');
+                if (createBtn) {
+                    console.log('找到创建比赛按钮');
+                }
+            } else {
+                console.error('Bootstrap 未加载!');
+            }
+            
+            // 分页局部刷新功能
+            initPagination();
+            
+            // 初始化队伍分配功能
+            initTeamAssignment();
+        });
+        
+        // 初始化分页
+        let paginationInitialized = false;
+        
+        // 初始化队伍分配功能
+        function initTeamAssignment() {
+            // 监听玩家选择变化
+            const checkboxes = document.querySelectorAll('.player-checkbox');
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', handlePlayerSelection);
+            });
+            
+            // 监听模式切换
+            const teamModeRadios = document.querySelectorAll('input[name="teamMode"]');
+            teamModeRadios.forEach(radio => {
+                radio.addEventListener('change', handleTeamModeChange);
+            });
+        }
+        
+        // 处理玩家选择
+        function handlePlayerSelection() {
+            const checkboxes = document.querySelectorAll('.player-checkbox:checked');
+            selectedPlayers = Array.from(checkboxes).map(cb => ({
+                id: cb.value,
+                name: cb.closest('label').querySelector('.player-name').textContent.trim()
+            }));
+            
+            const submitBtn = document.getElementById('submitMatchBtn');
+            const teamSection = document.getElementById('teamAssignmentSection');
+            
+            if (selectedPlayers.length === 4) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> 创建比赛';
+                teamSection.style.display = 'block';
+                
+                // 如果是随机模式，自动分配
+                const mode = document.querySelector('input[name="teamMode"]:checked').value;
+                if (mode === 'random') {
+                    assignRandomTeams();
+                } else {
+                    // 自由组队模式，重置队伍
+                    teamA = [];
+                    teamB = [];
+                    updateCustomModeUI();
+                }
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<i class="bi bi-plus-circle"></i> 请选择 ${4 - selectedPlayers.length} 名玩家`;
+                teamSection.style.display = 'none';
+            }
+        }
+        
+        // 处理队伍模式切换
+        function handleTeamModeChange() {
+            const mode = document.querySelector('input[name="teamMode"]:checked').value;
+            const randomInfo = document.getElementById('randomModeInfo');
+            const customUI = document.getElementById('customModeUI');
+            
+            if (mode === 'random') {
+                randomInfo.style.display = 'block';
+                customUI.style.display = 'none';
+                assignRandomTeams();
+            } else {
+                randomInfo.style.display = 'none';
+                customUI.style.display = 'block';
+                updateCustomModeUI();
+            }
+        }
+        
+        // 随机分配队伍
+        function assignRandomTeams() {
+            // 打乱玩家顺序
+            const shuffled = [...selectedPlayers].sort(() => Math.random() - 0.5);
+            teamA = [shuffled[0], shuffled[1]];
+            teamB = [shuffled[2], shuffled[3]];
+        }
+        
+        // 更新自由组队 UI
+        function updateCustomModeUI() {
+            const unassignedPool = document.getElementById('unassignedPool');
+            const teamAZone = document.getElementById('teamAZone');
+            const teamBZone = document.getElementById('teamBZone');
+            const teamACustom = document.getElementById('teamACustom');
+            const teamBCustom = document.getElementById('teamBCustom');
+            
+            // 清空区域
+            unassignedPool.innerHTML = '';
+            teamAZone.innerHTML = '';
+            teamBZone.innerHTML = '';
+            
+            // 计算未分配的玩家
+            const assignedIds = [...teamA.map(p => p.id), ...teamB.map(p => p.id)];
+            const unassigned = selectedPlayers.filter(p => !assignedIds.includes(p.id));
+            
+            // 渲染未分配玩家池
+            if (unassigned.length === 0) {
+                unassignedPool.innerHTML = '<span class="text-success"><i class="bi bi-check-circle"></i> 所有玩家已分配</span>';
+            } else {
+                unassigned.forEach(player => {
+                    const badge = createPlayerBadge(player, 'unassigned');
+                    unassignedPool.appendChild(badge);
+                });
+            }
+            
+            // 渲染 A 队
+            if (teamA.length === 0) {
+                teamAZone.innerHTML = '<span class="text-muted">点击玩家添加到 A 队</span>';
+            } else {
+                teamA.forEach(player => {
+                    const badge = createPlayerBadge(player, 'teamA');
+                    teamAZone.appendChild(badge);
+                });
+            }
+            
+            // 渲染 B 队
+            if (teamB.length === 0) {
+                teamBZone.innerHTML = '<span class="text-muted">点击玩家添加到 B 队</span>';
+            } else {
+                teamB.forEach(player => {
+                    const badge = createPlayerBadge(player, 'teamB');
+                    teamBZone.appendChild(badge);
+                });
+            }
+            
+            // 更新隐藏字段
+            teamACustom.value = teamA.map(p => p.id).join(',');
+            teamBCustom.value = teamB.map(p => p.id).join(',');
+        }
+        
+        // 创建玩家徽章
+        function createPlayerBadge(player, zone) {
+            const span = document.createElement('span');
+            span.className = 'badge bg-primary';
+            span.style.cssText = 'cursor: pointer; padding: 8px 16px; font-size: 1rem; user-select: none;';
+            span.innerHTML = `<i class="bi bi-person-fill"></i> ${player.name}`;
+            span.title = '点击移动到另一队';
+            
+            span.addEventListener('click', () => movePlayer(player.id, zone));
+            return span;
+        }
+        
+        // 移动玩家到另一队
+        function movePlayer(playerId, fromZone) {
+            const player = selectedPlayers.find(p => p.id === playerId);
+            if (!player) return;
+            
+            // 从未分配移动到 A 队
+            if (fromZone === 'unassigned') {
+                if (teamA.length < 2) {
+                    teamA.push(player);
+                } else if (teamB.length < 2) {
+                    teamB.push(player);
+                } else {
+                    alert('两队都已满员（每队最多 2 人）');
+                    return;
+                }
+            }
+            // 从 A 队移动
+            else if (fromZone === 'teamA') {
+                teamA = teamA.filter(p => p.id !== playerId);
+                if (teamB.length < 2) {
+                    teamB.push(player);
+                } else {
+                    // B 队已满，回到未分配池
+                }
+            }
+            // 从 B 队移动
+            else if (fromZone === 'teamB') {
+                teamB = teamB.filter(p => p.id !== playerId);
+                if (teamA.length < 2) {
+                    teamA.push(player);
+                } else {
+                    // A 队已满，回到未分配池
+                }
+            }
+            
+            updateCustomModeUI();
+        }
+        
+        // 提交表单前验证
+        document.getElementById('createMatchForm').addEventListener('submit', function(e) {
+            const mode = document.querySelector('input[name="teamMode"]:checked').value;
+            
+            if (mode === 'custom') {
+                // 自由组队模式需要验证队伍分配
+                if (teamA.length !== 2 || teamB.length !== 2) {
+                    e.preventDefault();
+                    alert(`请确保每队都有 2 名玩家\n当前：A 队${teamA.length}人，B 队${teamB.length}人`);
+                    return false;
+                }
+            }
+            // 随机模式会自动分配，无需额外验证
+        });
+        
+        function initPagination() {
+            // 避免重复绑定事件
+            if (paginationInitialized) {
+                return;
+            }
+            
+            const paginationLinks = document.querySelectorAll('#pagination-container .page-link[data-page]');
+            
+            paginationLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    loadPage(page);
+                });
+            });
+            
+            paginationInitialized = true;
+        }
+        
+        // 加载指定页
+        function loadPage(page) {
+            // 防止重复点击
+            if (window.isLoading) {
+                return;
+            }
+            window.isLoading = true;
+            
+            // 显示加载状态
+            const container = document.getElementById('match-records-container');
+            const paginationInfo = document.getElementById('pagination-info');
+            
+            if (container) {
+                container.style.opacity = '0.6';
+                container.style.pointerEvents = 'none';
+            }
+            
+            // 添加加载提示
+            const loadingHtml = '<div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div><p class="mt-3">加载中...</p></div>';
+            if (container) {
+                container.innerHTML = loadingHtml;
+            }
+            
+            // 设置超时处理
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 秒超时
+            
+            // 发送 AJAX 请求
+            fetch(`/?page=${page}&_partial=1`, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                signal: controller.signal
+            })
+            .then(response => {
+                clearTimeout(timeoutId);
+                if (!response.ok) {
+                    throw new Error('网络响应失败');
+                }
+                return response.text();
+            })
+            .then(html => {
+                // 创建临时 DOM 元素
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                
+                // 获取新的比赛记录内容
+                const newContainer = doc.querySelector('#match-records-container');
+                const newPagination = doc.querySelector('#pagination-container');
+                const newPaginationInfo = doc.querySelector('#pagination-info');
+                
+                // 更新页面内容
+                if (newContainer && container) {
+                    container.innerHTML = newContainer.innerHTML;
+                }
+                
+                if (newPagination) {
+                    const oldPagination = document.getElementById('pagination-container');
+                    if (oldPagination) {
+                        oldPagination.outerHTML = newPagination.outerHTML;
+                    }
+                }
+                
+                if (newPaginationInfo && paginationInfo) {
+                    paginationInfo.outerHTML = newPaginationInfo.outerHTML;
+                }
+                
+                // 恢复透明度和交互
+                if (container) {
+                    container.style.opacity = '1';
+                    container.style.pointerEvents = 'auto';
+                }
+                
+                // 重置初始化标志，允许重新绑定事件
+                paginationInitialized = false;
+                // 重新初始化分页事件
+                initPagination();
+                
+                // 滚动到比赛记录区域
+                const historySection = document.querySelector('.match-history-section');
+                if (historySection) {
+                    historySection.scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('加载失败:', error);
+                clearTimeout(timeoutId);
+                
+                if (container) {
+                    container.style.opacity = '1';
+                    container.style.pointerEvents = 'auto';
+                }
+                
+                // 显示错误信息
+                if (container) {
+                    container.innerHTML = '<div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-triangle"></i> 加载失败，请<a href="javascript:location.reload()" class="alert-link">刷新页面</a>重试</div>';
+                }
+                
+                alert('加载失败：' + (error.message || '请刷新页面重试'));
+            })
+            .finally(() => {
+                window.isLoading = false;
+            });
+        }
+    </script>
+</body>
+</html>
